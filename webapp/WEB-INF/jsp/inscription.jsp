@@ -113,7 +113,7 @@
 
     <script src="${pageContext.request.contextPath}/FrameWork.js"></script>
 
-    <p><a href="${pageContext.request.contextPath}/">Retour a la connexion</a></p>
+    <p><a href="${pageContext.request.contextPath}/patient">Retour a la liste des patients</a></p>
 </div>
 </body>
 </html>

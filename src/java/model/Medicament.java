@@ -5,7 +5,10 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "medicamanents")
@@ -16,6 +19,9 @@ public class Medicament {
 
     @Column(length = 255)
     private String libelle;
+
+    @OneToMany(mappedBy = "medicament")
+    private List<OrdonnanceFll> lignes = new ArrayList<>();
 
     public Medicament() {
     }
@@ -30,5 +36,9 @@ public class Medicament {
 
     public void setLibelle(String libelle) {
         this.libelle = libelle;
+    }
+
+    public List<OrdonnanceFll> getLignes() {
+        return lignes;
     }
 }

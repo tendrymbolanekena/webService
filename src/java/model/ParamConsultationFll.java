@@ -5,7 +5,10 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import java.math.BigDecimal;
 
 @Entity
@@ -15,10 +18,18 @@ public class ParamConsultationFll {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(name = "param_consultations_id", nullable = false)
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "param_consultations_id", nullable = false)
+    private ParamConsultation paramConsultation;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "parametre_id", nullable = false)
+    private Parametre parametre;
+
+    @Transient
     private Integer paramConsultationsId;
 
-    @Column(name = "parametre_id", nullable = false)
+    @Transient
     private Integer parametreId;
 
     @Column(nullable = false, precision = 10, scale = 2)
@@ -32,19 +43,37 @@ public class ParamConsultationFll {
     }
 
     public Integer getParamConsultationsId() {
-        return paramConsultationsId;
+        return paramConsultation == null ? paramConsultationsId : paramConsultation.getId();
     }
 
     public void setParamConsultationsId(Integer paramConsultationsId) {
         this.paramConsultationsId = paramConsultationsId;
     }
 
+    public ParamConsultation getParamConsultation() {
+        return paramConsultation;
+    }
+
+    public void setParamConsultation(ParamConsultation paramConsultation) {
+        this.paramConsultation = paramConsultation;
+        this.paramConsultationsId = paramConsultation == null ? null : paramConsultation.getId();
+    }
+
     public Integer getParametreId() {
-        return parametreId;
+        return parametre == null ? parametreId : parametre.getId();
     }
 
     public void setParametreId(Integer parametreId) {
         this.parametreId = parametreId;
+    }
+
+    public Parametre getParametre() {
+        return parametre;
+    }
+
+    public void setParametre(Parametre parametre) {
+        this.parametre = parametre;
+        this.parametreId = parametre == null ? null : parametre.getId();
     }
 
     public BigDecimal getValeur() {

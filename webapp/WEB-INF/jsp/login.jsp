@@ -74,8 +74,11 @@
         <% if (request.getAttribute("erreur") != null) { %>
             <div class="erreur">${erreur}</div>
         <% } %>
+        <% if (request.getAttribute("message") != null) { %>
+            <div>${message}</div>
+        <% } %>
 
-        <form action="login"
+        <form action="${pageContext.request.contextPath}/login"
               method="post">
 
             <div class="champ">
@@ -99,7 +102,7 @@
             <button type="submit">Se connecter</button>
         </form>
 
-        <a href="${pageContext.request.contextPath}/inscription">Pas encore inscrit ? Créez un compte</a>
+        <a href="${pageContext.request.contextPath}/compte/inscription">Créer un compte professionnel</a>
 
     </div>
 

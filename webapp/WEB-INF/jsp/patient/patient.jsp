@@ -84,6 +84,17 @@
         .id {
             color: #64748b;
         }
+
+        .toolbar {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .toolbar a, .patient-link {
+            color: #28745b;
+            font-weight: bold;
+        }
         
         @media(max-width: 650px) {
             body {
@@ -113,6 +124,10 @@
                 Gestion des patients enregistrés
             </div>
         </div>
+        <div class="toolbar">
+            <a href="${pageContext.request.contextPath}/inscription">Ajouter un patient</a>
+            <a href="${pageContext.request.contextPath}/references">Données de référence</a>
+        </div>
     </div>
 
     <table>
@@ -132,8 +147,8 @@
 
                 <tr>
                     <td class="id"><%= p.getId() %></td>
-                    <td><%= p.getNom() %></td>
-                    <td><%= p.getPrenom() %></td>
+                    <td><a class="patient-link" href="${pageContext.request.contextPath}/patient/fiche?id=<%= p.getId() %>"><%= p.getNom() %></a></td>
+                    <td><a class="patient-link" href="${pageContext.request.contextPath}/patient/fiche?id=<%= p.getId() %>"><%= p.getPrenom() %></a></td>
                     <td><%= p.getDateNaissance() %></td>
                     <td>
                         <a href="${pageContext.request.contextPath}/patient/delete?id=<%= p.getId() %>">Supprimer</a>
@@ -145,7 +160,7 @@
                } else { %>
 
                 <tr>
-                    <td colspan="4" class="empty">
+                    <td colspan="5" class="empty">
                         Aucun patient enregistré.
                     </td>
                 </tr>

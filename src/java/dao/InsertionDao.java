@@ -7,6 +7,7 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Path;
 import jakarta.persistence.NoResultException;
 import java.util.ArrayList;
 
@@ -123,7 +124,11 @@ public class InsertionDao {
             CriteriaBuilder builder = manager.getCriteriaBuilder();
             CriteriaQuery<T> query = builder.createQuery(entityClass);
             Root<T> root = query.from(entityClass);
-            query.select(root).where(builder.equal(root.get(fieldName), value));
+            Path<?> path = root;
+            for (String part : fieldName.split("\\.")) {
+                path = path.get(part);
+            }
+            query.select(root).where(builder.equal(path, value));
             return manager.createQuery(query).getResultList();
         } finally {
             manager.close();

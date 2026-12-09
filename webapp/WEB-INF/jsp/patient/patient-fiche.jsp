@@ -1,8 +1,11 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ page import="model.Patient" %>
+<%@ page import="model.Consultation" %>
+<%@ page import="java.util.List" %>
 
 <%
     Patient patient = (Patient) request.getAttribute("patient");
+    List<Consultation> consultations = (List<Consultation>) request.getAttribute("consultations");
     String sexeLabel = "Non renseigné";
     if (patient != null) {
         if (patient.getSexeId() == 1) {
@@ -150,6 +153,15 @@
             color: #94a3b8;
         }
 
+        .consultations {
+            margin-top: 28px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 18px;
+        }
+
+        .consultations li { padding: 8px 0; }
+        .consultations a { color: #28745b; font-weight: bold; }
+
         @media(max-width: 650px) {
             body {
                 padding: 12px;
@@ -230,10 +242,24 @@
         </div>
 
         <div class="actions">
+            <a href="${pageContext.request.contextPath}/consultation/ajouter?patientId=<%= patient.getId() %>" class="btn btn-primary">Ajouter une consultation</a>
             <a href="${pageContext.request.contextPath}/patient/edit?id=<%= patient.getId() %>" class="btn btn-primary">Modifier</a>
             <a href="${pageContext.request.contextPath}/patient/delete?id=<%= patient.getId() %>" class="btn btn-danger">Supprimer</a>
             <a href="${pageContext.request.contextPath}/patient" class="btn btn-secondary">Retour à la liste</a>
         </div>
+
+        <section class="consultations">
+            <h3>Consultations</h3>
+            <% if (consultations != null && !consultations.isEmpty()) { %>
+                <ul>
+                    <% for (Consultation consultation : consultations) { %>
+                        <li><a href="${pageContext.request.contextPath}/consultation/fiche?id=<%= consultation.getId() %>">Consultation #<%= consultation.getId() %></a></li>
+                    <% } %>
+                </ul>
+            <% } else { %>
+                <p>Aucune consultation enregistrée.</p>
+            <% } %>
+        </section>
 
     <% } else { %>
 

@@ -5,7 +5,10 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 @Entity
 @Table(name = "medicins")
@@ -20,8 +23,12 @@ public class Medicin {
     @Column(nullable = false)
     private String prenom;
 
-    @Column(name = "sexe_id", nullable = false)
-    private Integer sexeId;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "sexe_id", nullable = false)
+    private Sexe sexe;
+
+    @Transient
+    private Integer sexeIdInput;
 
     @Column(name = "numero_telephone", nullable = false, length = 20)
     private String numeroTelephone;
@@ -53,11 +60,20 @@ public class Medicin {
     }
 
     public Integer getSexeId() {
-        return sexeId;
+        return sexe == null ? sexeIdInput : sexe.getId();
     }
 
     public void setSexeId(Integer sexeId) {
-        this.sexeId = sexeId;
+        this.sexeIdInput = sexeId;
+    }
+
+    public Sexe getSexe() {
+        return sexe;
+    }
+
+    public void setSexe(Sexe sexe) {
+        this.sexe = sexe;
+        this.sexeIdInput = sexe == null ? null : sexe.getId();
     }
 
     public String getNumeroTelephone() {

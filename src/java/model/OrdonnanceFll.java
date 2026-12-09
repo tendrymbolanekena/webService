@@ -5,7 +5,10 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import java.time.LocalDate;
 
 @Entity
@@ -15,10 +18,18 @@ public class OrdonnanceFll {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(name = "ordonnance_id", nullable = false)
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "ordonnance_id", nullable = false)
+    private Ordonnance ordonnance;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "medicament_id", nullable = false)
+    private Medicament medicament;
+
+    @Transient
     private Integer ordonnanceId;
 
-    @Column(name = "medicament_id", nullable = false)
+    @Transient
     private Integer medicamentId;
 
     @Column(nullable = false)
@@ -41,19 +52,38 @@ public class OrdonnanceFll {
     }
 
     public Integer getOrdonnanceId() {
-        return ordonnanceId;
+        return ordonnance == null ? ordonnanceId : ordonnance.getId();
     }
+    
 
     public void setOrdonnanceId(Integer ordonnanceId) {
         this.ordonnanceId = ordonnanceId;
     }
 
+    public Ordonnance getOrdonnance() {
+        return ordonnance;
+    }
+
+    public void setOrdonnance(Ordonnance ordonnance) {
+        this.ordonnance = ordonnance;
+        this.ordonnanceId = ordonnance == null ? null : ordonnance.getId();
+    }
+
     public Integer getMedicamentId() {
-        return medicamentId;
+        return medicament == null ? medicamentId : medicament.getId();
     }
 
     public void setMedicamentId(Integer medicamentId) {
         this.medicamentId = medicamentId;
+    }
+
+    public Medicament getMedicament() {
+        return medicament;
+    }
+
+    public void setMedicament(Medicament medicament) {
+        this.medicament = medicament;
+        this.medicamentId = medicament == null ? null : medicament.getId();
     }
 
     public Integer getQuantite() {

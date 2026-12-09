@@ -11,6 +11,15 @@
         <class>model.Sexe</class>
         <class>model.Patient</class>
         <class>model.Medicin</class>
+        <class>model.Users</class>
+        <class>model.Etablissement</class>
+        <class>model.Consultation</class>
+        <class>model.Parametre</class>
+        <class>model.Medicament</class>
+        <class>model.ParamConsultation</class>
+        <class>model.ParamConsultationFll</class>
+        <class>model.Ordonnance</class>
+        <class>model.OrdonnanceFll</class>
 
         <properties>
             <property name="jakarta.persistence.jdbc.driver"
