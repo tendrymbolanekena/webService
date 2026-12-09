@@ -181,7 +181,7 @@
             <div class="subtitle">
                 Informations détaillées du dossier patient
             </div>
-            <img id="sary" src="http://192.168.42.216:8101/patient/<%= patient.getId() %>/qrcode/<%= patient.getId() %>-patient.jpg" alt="aaaaa">
+            <img id="sary" src="http://cdn.local:8101/patient/<%= patient.getId() %>/qrcode/<%= patient.getId() %>-patient.jpg" alt="aaaaa">
         </div>
     </div>
 

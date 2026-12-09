@@ -13,22 +13,31 @@ import java.time.LocalDate;
 import java.util.List;
 import util.Mysession;
 import annotation.Roles;
+import javarabbit.*;
+import java.io.IOException;
+import java.util.concurrent.TimeoutException;
 
 @Controller
 public class PatientController {
     private final InsertionDao dao = new InsertionDao();
 
-    
-
-
     @UrlMapping(path = "/inscription/patient", methode = "POST")
-    public ModelAndView inscrirePatient(Patient patient) {
+    public ModelAndView inscrirePatient(Patient patient) throws Exception {
+        RabbitConfig config = new RabbitConfig(
+            "localhost",
+            5672,
+            "guest",
+            "guest"
+        );
+        RabbitProducer producer = new RabbitProducer(config);
 
         dao.insert(patient);
+        Patient p = dao.find(Patient.class, List.of("nom", "prenom", "dateNaissance"), List.of(patient.getNom(), patient.getPrenom(), patient.getDateNaissance()));
+        producer.send("commandes", String.valueOf(p.getId()));
 
         ModelAndView modelAndView = new ModelAndView();
-        modelAndView.setViewName("patient/patient");
-        modelAndView.setAttribute("message", "Inscription reussie.");
+        modelAndView.setViewName("patient/patient-fiche");
+        modelAndView.setAttribute("patient", p);
         return modelAndView;
     }
 
