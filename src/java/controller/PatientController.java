@@ -5,24 +5,23 @@ import annotation.Param;
 import annotation.ToJson;
 import annotation.UrlMapping;
 import dao.InsertionDao;
-import model.Medicin;
+import model.Consultation;
 import model.Patient;
-import model.Sexe;
 import view.ModelAndView;
-import java.time.LocalDate;
 import java.util.List;
 import util.Mysession;
 import annotation.Roles;
 import javarabbit.*;
-import java.io.IOException;
-import java.util.concurrent.TimeoutException;
 
 @Controller
 public class PatientController {
     private final InsertionDao dao = new InsertionDao();
 
     @UrlMapping(path = "/inscription/patient", methode = "POST")
-    public ModelAndView inscrirePatient(Patient patient) throws Exception {
+    public ModelAndView inscrirePatient(Patient patient, Mysession session) throws Exception {
+        if (!estConnecte(session)) {
+            return loginRequired();
+        }
         RabbitConfig config = new RabbitConfig(
             "localhost",
             5672,
@@ -31,18 +30,20 @@ public class PatientController {
         );
         RabbitProducer producer = new RabbitProducer(config);
 
-        dao.insert(patient);
-        Patient p = dao.find(Patient.class, List.of("nom", "prenom", "dateNaissance"), List.of(patient.getNom(), patient.getPrenom(), patient.getDateNaissance()));
+        Patient p = dao.insert(patient);
         producer.send("commandes", String.valueOf(p.getId()));
 
         ModelAndView modelAndView = new ModelAndView();
-        modelAndView.setViewName("patient/patient-fiche");
-        modelAndView.setAttribute("patient", p);
+        modelAndView.setViewName("patient/patient");
+        modelAndView.setAttribute("patient", dao.findAll(Patient.class));
         return modelAndView;
     }
 
     @UrlMapping(path = "/patient", methode = "GET")
-    public ModelAndView afficherPatient() {
+    public ModelAndView afficherPatient(Mysession session) {
+        if (!estConnecte(session)) {
+            return loginRequired();
+        }
         List<Patient> patient = dao.findAll(Patient.class);
 
         ModelAndView modelAndView = new ModelAndView();
@@ -54,7 +55,10 @@ public class PatientController {
     @UrlMapping(path = "/patient/delete", methode = "GET")
     @ToJson
     @Roles({"admin"})
-    public ModelAndView supprimerPatient(@Param("id") int id) {
+    public ModelAndView supprimerPatient(@Param("id") int id, Mysession session) {
+        if (!estConnecte(session)) {
+            return loginRequired();
+        }
         Patient patient = dao.findById(Patient.class, id);
         if (patient != null) {
             dao.delete(patient);
@@ -67,7 +71,10 @@ public class PatientController {
     }
 
     @UrlMapping(path = "/patient/edit", methode = "GET")
-    public ModelAndView modifierPatient(@Param("id") int id) {
+    public ModelAndView modifierPatient(@Param("id") int id, Mysession session) {
+        if (!estConnecte(session)) {
+            return loginRequired();
+        }
         Patient patient = dao.findById(Patient.class, id);
         ModelAndView modelAndView = new ModelAndView();
         modelAndView.setViewName("patient/patientEdit");
@@ -76,23 +83,29 @@ public class PatientController {
     }
 
     @UrlMapping(path = "/patient/update", methode = "POST")
-    public ModelAndView modifierPatient(Patient patient) {
+    public ModelAndView modifierPatient(Patient patient, Mysession session) {
+        if (!estConnecte(session)) {
+            return loginRequired();
+        }
         dao.update(patient);
 
         ModelAndView modelAndView = new ModelAndView();
         modelAndView.setViewName("patient/patient");
-        modelAndView.setAttribute("Patient", patient);
+        modelAndView.setAttribute("patient", dao.findAll(Patient.class));
         return modelAndView;
     }
 
     @UrlMapping(path = "/patient/fiche", methode = "GET")
-    public ModelAndView afficherFichePatient(Mysession session) {
-        Integer patientId = (Integer) session.get("id");
+    public ModelAndView afficherFichePatient(@Param("id") int patientId, Mysession session) {
+        if (!estConnecte(session)) {
+            return loginRequired();
+        }
         Patient patient = dao.findById(Patient.class, patientId);
 
         ModelAndView modelAndView = new ModelAndView();
         modelAndView.setViewName("patient/patient-fiche");
         modelAndView.setAttribute("patient", patient);
+        modelAndView.setAttribute("consultations", dao.findAllByField(Consultation.class, "patientId", patientId));
         return modelAndView;
     }
 
@@ -102,5 +115,14 @@ public class PatientController {
         return dao.findAll(Patient.class);
     }
 
-     
+    private boolean estConnecte(Mysession session) {
+        return session != null && session.get("0") != null;
+    }
+
+    private ModelAndView loginRequired() {
+        ModelAndView modelAndView = new ModelAndView();
+        modelAndView.setViewName("login");
+        modelAndView.setAttribute("erreur", "Connectez-vous pour accéder à cette page.");
+        return modelAndView;
+    }
 }

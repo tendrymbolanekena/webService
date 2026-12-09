@@ -22,8 +22,13 @@ public class EmployerController {
     }
 
     @UrlMapping(path="/inscription", methode = "GET")
-    public ModelAndView inscription() {
+    public ModelAndView inscription(Mysession session) {
         ModelAndView modelAndView = new ModelAndView();
+        if (session == null || session.get("0") == null) {
+            modelAndView.setViewName("login");
+            modelAndView.setAttribute("erreur", "Connectez-vous pour ajouter un patient.");
+            return modelAndView;
+        }
         modelAndView.setViewName("inscription");
         return modelAndView;
     }

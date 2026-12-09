@@ -116,6 +116,20 @@ public class InsertionDao {
         }
     }
 
+    public <T> List<T> findAllByField(Class<T> entityClass, String fieldName, Object value) {
+        EntityManager manager = JpaUtil.createEntityManager();
+
+        try {
+            CriteriaBuilder builder = manager.getCriteriaBuilder();
+            CriteriaQuery<T> query = builder.createQuery(entityClass);
+            Root<T> root = query.from(entityClass);
+            query.select(root).where(builder.equal(root.get(fieldName), value));
+            return manager.createQuery(query).getResultList();
+        } finally {
+            manager.close();
+        }
+    }
+
 
     public <T> T find(Class<T> entityClass, List<String> fieldNames, List<Object> values) {
         if (fieldNames == null || values == null || fieldNames.size() != values.size()) {
