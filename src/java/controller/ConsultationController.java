@@ -4,31 +4,24 @@ import annotation.Controller;
 import annotation.Auth;
 import annotation.Param;
 import annotation.UrlMapping;
-import dao.InsertionDao;
+import service.ConsultationService;
 import model.Consultation;
 import model.Etablissement;
 import model.Medicin;
-import model.Medicament;
-import model.Ordonnance;
-import model.OrdonnanceFll;
-import model.ParamConsultation;
-import model.ParamConsultationFll;
-import model.Parametre;
 import model.Patient;
 import view.ModelAndView;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-import java.util.List;
 
 @Controller
 public class ConsultationController {
-    private final InsertionDao dao = new InsertionDao();
+    private final ConsultationService service = new ConsultationService();
 
     @UrlMapping(path = "/consultation/ajouter", methode = "GET")
     @Auth
     public ModelAndView nouvelle(@Param("patientId") int patientId) {
-        Patient patient = dao.findById(Patient.class, patientId);
+        Patient patient = service.patient(patientId);
         if (patient == null) {
             return patients();
         }
@@ -36,8 +29,8 @@ public class ConsultationController {
         ModelAndView modelAndView = new ModelAndView();
         modelAndView.setViewName("consultation/ajouter");
         modelAndView.setAttribute("patient", patient);
-        modelAndView.setAttribute("medecins", dao.findAll(Medicin.class));
-        modelAndView.setAttribute("etablissements", dao.findAll(Etablissement.class));
+        modelAndView.setAttribute("medecins", service.medecins());
+        modelAndView.setAttribute("etablissements", service.etablissements());
         return modelAndView;
     }
 
@@ -50,19 +43,16 @@ public class ConsultationController {
             modelAndView.setAttribute("erreur", "Sélectionnez un patient, un médecin et un établissement.");
             return modelAndView;
         }
-        Patient patient = dao.findById(Patient.class, consultation.getPatientId());
-        Medicin medicin = dao.findById(Medicin.class, consultation.getMedicinId());
-        Etablissement etablissement = dao.findById(Etablissement.class, consultation.getEtablissementId());
+        Patient patient = service.patient(consultation.getPatientId());
+        Medicin medicin = service.medecin(consultation.getMedicinId());
+        Etablissement etablissement = service.etablissement(consultation.getEtablissementId());
         if (patient == null || medicin == null || etablissement == null) {
             ModelAndView modelAndView = nouvelle(consultation.getPatientId());
             modelAndView.setAttribute("erreur", "Choisissez un patient, un médecin et un établissement valides.");
             return modelAndView;
         }
 
-        dao.insert(consultation);
-        ParamConsultation paramConsultation = new ParamConsultation();
-        paramConsultation.setConsultation(consultation);
-        dao.insert(paramConsultation);
+        service.creer(consultation);
         return fiche(consultation.getId());
     }
 
@@ -90,24 +80,13 @@ public class ConsultationController {
             return modelAndView;
         }
 
-        Consultation consultation = dao.findById(Consultation.class, consultationId);
-        Parametre parametreRef = dao.findById(Parametre.class, parametreId);
+        Consultation consultation = service.consultation(consultationId);
+        model.Parametre parametreRef = service.parametre(parametreId);
         if (consultation == null || parametreRef == null) {
             return fiche(consultationId);
         }
 
-        List<ParamConsultation> parents = dao.findAllByField(ParamConsultation.class, "consultation.id", consultationId);
-        ParamConsultation parent = parents.isEmpty() ? null : parents.get(0);
-        if (parent == null) {
-            parent = new ParamConsultation();
-            parent.setConsultation(consultation);
-            parent = dao.insert(parent);
-        }
-        ParamConsultationFll parametre = new ParamConsultationFll();
-        parametre.setParamConsultation(parent);
-        parametre.setParametre(parametreRef);
-        parametre.setValeur(valeur);
-        dao.insert(parametre);
+        service.ajouterParametre(consultationId, parametreId, valeur);
         return fiche(consultationId);
     }
 
@@ -138,35 +117,18 @@ public class ConsultationController {
             return modelAndView;
         }
 
-        OrdonnanceFll ligne = new OrdonnanceFll();
-        ligne.setMedicamentId(medicamentId);
-        ligne.setQuantite(quantite);
-        ligne.setPosologie(posologie);
-        ligne.setDateDebut(dateDebut);
-        ligne.setDateFin(dateFin);
-        ligne.setOrdonnanceId(null);
-
-        Consultation consultation = dao.findById(Consultation.class, consultationId);
-        Medicament medicament = dao.findById(Medicament.class, ligne.getMedicamentId());
+        Consultation consultation = service.consultation(consultationId);
+        model.Medicament medicament = service.medicament(medicamentId);
         if (consultation == null || medicament == null) {
             return fiche(consultationId);
         }
 
-        List<Ordonnance> ordonnances = dao.findAllByField(Ordonnance.class, "consultation.id", consultationId);
-        Ordonnance ordonnance = ordonnances.isEmpty() ? null : ordonnances.get(0);
-        if (ordonnance == null) {
-            ordonnance = new Ordonnance();
-            ordonnance.setConsultation(consultation);
-            ordonnance = dao.insert(ordonnance);
-        }
-        ligne.setOrdonnance(ordonnance);
-        ligne.setMedicament(medicament);
-        dao.insert(ligne);
+        service.ajouterOrdonnance(consultationId, medicamentId, quantite, posologie, dateDebut, dateFin);
         return fiche(consultationId);
     }
 
     private ModelAndView fiche(int id) {
-        Consultation consultation = dao.findById(Consultation.class, id);
+        Consultation consultation = service.consultation(id);
         if (consultation == null) {
             return patients();
         }
@@ -174,32 +136,21 @@ public class ConsultationController {
         ModelAndView modelAndView = new ModelAndView();
         modelAndView.setViewName("consultation/fiche");
         modelAndView.setAttribute("consultation", consultation);
-        modelAndView.setAttribute("patient", dao.findById(Patient.class, consultation.getPatientId()));
-        modelAndView.setAttribute("medecin", dao.findById(Medicin.class, consultation.getMedicinId()));
-        modelAndView.setAttribute("etablissement", dao.findById(Etablissement.class, consultation.getEtablissementId()));
-        modelAndView.setAttribute("parametres", dao.findAll(Parametre.class));
-        modelAndView.setAttribute("medicaments", dao.findAll(Medicament.class));
-
-        List<ParamConsultation> parents = dao.findAllByField(ParamConsultation.class, "consultation.id", id);
-        ParamConsultation parent = parents.isEmpty() ? null : parents.get(0);
-        List<ParamConsultationFll> valeurs = parent == null
-                ? List.of()
-            : dao.findAllByField(ParamConsultationFll.class, "paramConsultation.id", parent.getId());
-        modelAndView.setAttribute("valeursParametres", valeurs);
-
-        List<Ordonnance> ordonnances = dao.findAllByField(Ordonnance.class, "consultation.id", id);
-        Ordonnance ordonnance = ordonnances.isEmpty() ? null : ordonnances.get(0);
-        modelAndView.setAttribute("ordonnance", ordonnance);
-        modelAndView.setAttribute("lignesOrdonnance", ordonnance == null
-                ? List.of()
-                : dao.findAllByField(OrdonnanceFll.class, "ordonnance.id", ordonnance.getId()));
+        modelAndView.setAttribute("patient", service.patient(consultation.getPatientId()));
+        modelAndView.setAttribute("medecin", service.medecin(consultation.getMedicinId()));
+        modelAndView.setAttribute("etablissement", service.etablissement(consultation.getEtablissementId()));
+        modelAndView.setAttribute("parametres", service.parametres());
+        modelAndView.setAttribute("medicaments", service.medicaments());
+        modelAndView.setAttribute("valeursParametres", service.valeursParametres(id));
+        modelAndView.setAttribute("ordonnance", service.ordonnance(id));
+        modelAndView.setAttribute("lignesOrdonnance", service.lignesOrdonnance(id));
         return modelAndView;
     }
 
     private ModelAndView patients() {
         ModelAndView modelAndView = new ModelAndView();
         modelAndView.setViewName("patient/patient");
-        modelAndView.setAttribute("patient", dao.findAll(Patient.class));
+        modelAndView.setAttribute("patient", service.patients());
         return modelAndView;
     }
 

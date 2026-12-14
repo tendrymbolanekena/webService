@@ -5,51 +5,36 @@ import annotation.Auth;
 import annotation.Param;
 import annotation.ToJson;
 import annotation.UrlMapping;
-import dao.InsertionDao;
-import model.Consultation;
 import model.Patient;
-import model.Sexe;
+import service.PatientService;
 import view.ModelAndView;
 import java.util.List;
 import annotation.Roles;
-import javarabbit.*;
 
 @Controller
 public class PatientController {
-    private final InsertionDao dao = new InsertionDao();
+    private final PatientService service = new PatientService();
 
     @UrlMapping(path = "/inscription/patient", methode = "POST")
     @Auth
     public ModelAndView inscrirePatient(Patient patient, @Param("sexeId") int sexeId) throws Exception {
-        Sexe sexe = dao.findById(Sexe.class, sexeId);
-        if (sexe == null) {
+        Patient p = service.inscrire(patient, sexeId);
+        if (p == null) {
             ModelAndView modelAndView = new ModelAndView();
             modelAndView.setViewName("inscription");
             modelAndView.setAttribute("erreur", "Choisissez un sexe valide.");
             return modelAndView;
         }
-        patient.setSexe(sexe);
-        RabbitConfig config = new RabbitConfig(
-            "localhost",
-            5672,
-            "guest",
-            "guest"
-        );
-        RabbitProducer producer = new RabbitProducer(config);
-
-        Patient p = dao.insert(patient);
-        producer.send("commandes", String.valueOf(p.getId()));
-
         ModelAndView modelAndView = new ModelAndView();
         modelAndView.setViewName("patient/patient");
-        modelAndView.setAttribute("patient", dao.findAll(Patient.class));
+        modelAndView.setAttribute("patient", service.lister());
         return modelAndView;
     }
 
     @UrlMapping(path = "/patient", methode = "GET")
     @Auth
     public ModelAndView afficherPatient() {
-        List<Patient> patient = dao.findAll(Patient.class);
+        List<Patient> patient = service.lister();
 
         ModelAndView modelAndView = new ModelAndView();
         modelAndView.setViewName("patient/patient");
@@ -62,10 +47,7 @@ public class PatientController {
     @ToJson
     @Roles({"admin"})
     public ModelAndView supprimerPatient(@Param("id") int id) {
-        Patient patient = dao.findById(Patient.class, id);
-        if (patient != null) {
-            dao.delete(patient);
-        }
+        service.supprimer(id);
 
         ModelAndView modelAndView = new ModelAndView();
         
@@ -76,7 +58,7 @@ public class PatientController {
     @UrlMapping(path = "/patient/edit", methode = "GET")
     @Auth
     public ModelAndView modifierPatient(@Param("id") int id) {
-        Patient patient = dao.findById(Patient.class, id);
+        Patient patient = service.trouver(id);
         ModelAndView modelAndView = new ModelAndView();
         modelAndView.setViewName("patient/patientEdit");
         modelAndView.setAttribute("patient", patient);
@@ -86,32 +68,28 @@ public class PatientController {
     @UrlMapping(path = "/patient/update", methode = "POST")
     @Auth
     public ModelAndView modifierPatient(Patient patient, @Param("sexeId") int sexeId) {
-        Sexe sexe = dao.findById(Sexe.class, sexeId);
-        if (sexe == null) {
+        if (!service.modifier(patient, sexeId)) {
             ModelAndView modelAndView = new ModelAndView();
             modelAndView.setViewName("patient/patientEdit");
             modelAndView.setAttribute("patient", patient);
             modelAndView.setAttribute("erreur", "Choisissez un sexe valide.");
             return modelAndView;
         }
-        patient.setSexe(sexe);
-        dao.update(patient);
-
         ModelAndView modelAndView = new ModelAndView();
         modelAndView.setViewName("patient/patient");
-        modelAndView.setAttribute("patient", dao.findAll(Patient.class));
+        modelAndView.setAttribute("patient", service.lister());
         return modelAndView;
     }
 
     @UrlMapping(path = "/patient/fiche", methode = "GET")
     @Auth
     public ModelAndView afficherFichePatient(@Param("id") int patientId) {
-        Patient patient = dao.findById(Patient.class, patientId);
+        Patient patient = service.trouver(patientId);
 
         ModelAndView modelAndView = new ModelAndView();
         modelAndView.setViewName("patient/patient-fiche");
         modelAndView.setAttribute("patient", patient);
-        modelAndView.setAttribute("consultations", dao.findAllByField(Consultation.class, "patientId", patientId));
+        modelAndView.setAttribute("consultations", service.consultations(patientId));
         return modelAndView;
     }
 
@@ -119,18 +97,18 @@ public class PatientController {
     @Auth
     @ToJson
     public List<Patient> patients(){
-        return dao.findAll(Patient.class);
+        return service.lister();
     }
 
     @UrlMapping(path = "/patient/ficheComplete", methode = "GET")
     @Auth
     @ToJson
     public ModelAndView fichePatientCpl(@Param("id") int patientId) {
-        Patient patient = dao.findById(Patient.class, patientId);
+        Patient patient = service.trouver(patientId);
         ModelAndView modelAndView = new ModelAndView();
         modelAndView.setViewName("patient/patient-fiche");
         modelAndView.setAttribute("patient", patient);
-        modelAndView.setAttribute("consultations", dao.findAllByField(Consultation.class, "patientId", patientId));
+        modelAndView.setAttribute("consultations", service.consultations(patientId));
         return modelAndView;
     }
 }
