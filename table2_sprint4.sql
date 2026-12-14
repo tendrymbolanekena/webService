@@ -51,16 +51,21 @@ create table if not exists ordonnances(
     constraint fk_consultation_id foreign key (consultation_id) references consultations(id)
 ) ;
 
-create table if not exists ordonnances_fll(
-    id serial primary key ,
-    ordonnance_id int not null ,
-    medicament_id int not null ,
-    quantite int not null ,
-    posologie varchar(255) not null ,
-    date_debut date not null ,
-    date_fin date not null ,
-    constraint fk_ordonnance_id foreign key (ordonnance_id) references ordonnances(id) ,
-    constraint fk_medicament_id foreign key (medicament_id) references medicamanents(id)
+CREATE TABLE ordonnances_fll (
+    id SERIAL PRIMARY KEY,
+    ordonnance_id INT NOT NULL,
+    medicament_id INT NOT NULL,
+    quantite INT NOT NULL,
+    posologie VARCHAR(255) NOT NULL,
+    date_debut DATE NOT NULL,
+    duree INT NOT NULL,
+    unite_duree VARCHAR(20) NOT NULL,
+
+    FOREIGN KEY (ordonnance_id) REFERENCES ordonnances(id),
+    FOREIGN KEY (medicament_id) REFERENCES medicamanents(id),
+
+    CHECK (duree > 0),
+    CHECK (unite_duree IN ('JOUR', 'SEMAINE', 'MOIS', 'ANNEE'))
 );
 
 INSERT INTO users (email, mdp) VALUES ('koto@gmail.com', 'password123');
@@ -84,4 +89,3 @@ INSERT INTO medicamanents (libelle) VALUES ('Aspirine');
 INSERT INTO medicins (nom, prenom , numero_telephone , mdp ,sexe_id) VALUES 
 ('Dr. Jean Dupont', 'Cardiologie', '0612345678', 'password123', 1),
 ('Dr. Marie Martin', 'Pédiatrie', '0623456789', 'password456', 2);
-

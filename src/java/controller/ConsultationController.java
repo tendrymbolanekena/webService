@@ -95,25 +95,24 @@ public class ConsultationController {
     public ModelAndView ajouterOrdonnance(@Param("consultationId") int consultationId,
             @Param("medicamentId") int medicamentId, @Param("quantite") int quantite,
             @Param("posologie") String posologie, @Param("dateDebut") String dateDebutSaisie,
-            @Param("dateFin") String dateFinSaisie) {
+            @Param("duree") int duree, @Param("uniteDuree") String uniteDuree) {
 
         if (consultationId <= 0 || medicamentId <= 0 || quantite <= 0
                 || posologie == null || posologie.isBlank()
-                || dateDebutSaisie == null || dateDebutSaisie.isBlank()
-                || dateFinSaisie == null || dateFinSaisie.isBlank()) {
+                || dateDebutSaisie == null || dateDebutSaisie.isBlank() || duree <= 0
+                || uniteDuree == null
+                || !java.util.Set.of("JOUR", "SEMAINE", "MOIS", "ANNEE").contains(uniteDuree)) {
             ModelAndView modelAndView = fiche(consultationId);
             modelAndView.setAttribute("erreur", "Remplissez tous les champs de l’ordonnance.");
             return modelAndView;
         }
 
         LocalDate dateDebut;
-        LocalDate dateFin;
         try {
             dateDebut = LocalDate.parse(dateDebutSaisie);
-            dateFin = LocalDate.parse(dateFinSaisie);
         } catch (DateTimeParseException exception) {
             ModelAndView modelAndView = fiche(consultationId);
-            modelAndView.setAttribute("erreur", "Les dates de l’ordonnance doivent être valides.");
+            modelAndView.setAttribute("erreur", "La date de début de l’ordonnance doit être valide.");
             return modelAndView;
         }
 
@@ -123,7 +122,8 @@ public class ConsultationController {
             return fiche(consultationId);
         }
 
-        service.ajouterOrdonnance(consultationId, medicamentId, quantite, posologie, dateDebut, dateFin);
+        service.ajouterOrdonnance(consultationId, medicamentId, quantite, posologie,
+                dateDebut, duree, uniteDuree);
         return fiche(consultationId);
     }
 

@@ -47,12 +47,14 @@ public class ConsultationDto {
         private Integer quantite;
         private String posologie;
         private java.time.LocalDate dateDebut;
-        private java.time.LocalDate dateFin;
+        private Integer duree;
+        private String uniteDuree;
 
         public LigneOrdonnanceDto(Integer id, Integer medicamentId, String medicament, Integer quantite,
-                String posologie, java.time.LocalDate dateDebut, java.time.LocalDate dateFin) {
+                String posologie, java.time.LocalDate dateDebut, Integer duree, String uniteDuree) {
             this.id = id; this.medicamentId = medicamentId; this.medicament = medicament;
-            this.quantite = quantite; this.posologie = posologie; this.dateDebut = dateDebut; this.dateFin = dateFin;
+            this.quantite = quantite; this.posologie = posologie; this.dateDebut = dateDebut;
+            this.duree = duree; this.uniteDuree = uniteDuree;
         }
         public Integer getId() { return id; }
         public Integer getMedicamentId() { return medicamentId; }
@@ -60,7 +62,8 @@ public class ConsultationDto {
         public Integer getQuantite() { return quantite; }
         public String getPosologie() { return posologie; }
         public java.time.LocalDate getDateDebut() { return dateDebut; }
-        public java.time.LocalDate getDateFin() { return dateFin; }
+        public Integer getDuree() { return duree; }
+        public String getUniteDuree() { return uniteDuree; }
     }
 
     public static class ValeurParametreDto {

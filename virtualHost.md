@@ -195,3 +195,9 @@ A autoriser
 ```bash
  sudo ufw allow 8101/tcp
 ```
+
+
+demarrage du CI4 
+```bash
+    php spark serve --host 0.0.0.0 --port 8083
+```

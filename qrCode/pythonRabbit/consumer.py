@@ -9,7 +9,7 @@ BASE_DIR = "/usr/local/cdn/patient"
 
 def creer_qrcode(patient_id):
    
-    url_patient = f"http://localhost:77/patient/{patient_id}"
+    url_patient = f"http://192.168.1.72:8083/patient/{patient_id}"
 
    
     qr = qrcode.QRCode(

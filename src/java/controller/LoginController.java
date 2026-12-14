@@ -12,6 +12,8 @@ import service.ConsultationService;
 import dto.ConsultationDto;
 import annotation.ToJson;
 
+import java.util.List;
+
 
 @Controller
 public class LoginController {
@@ -39,6 +41,12 @@ public class LoginController {
     @ToJson
     public ConsultationDto getConsultation(@Param("id") int id) {
         return patientService.getConsultationDto(id);
+    }
+
+    @UrlMapping(path = "/cpl/all", methode = "GET")
+    @ToJson
+    public List<ConsultationDto> getAllConsultations(@Param("patientId") int patientId) {
+        return patientService.getAllConsultationsDto(patientId);
     }
 
 }

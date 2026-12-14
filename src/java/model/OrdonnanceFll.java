@@ -1,3 +1,4 @@
+
 package model;
 
 import jakarta.persistence.Column;
@@ -14,6 +15,7 @@ import java.time.LocalDate;
 @Entity
 @Table(name = "ordonnances_fll")
 public class OrdonnanceFll {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
@@ -41,8 +43,11 @@ public class OrdonnanceFll {
     @Column(name = "date_debut", nullable = false)
     private LocalDate dateDebut;
 
-    @Column(name = "date_fin", nullable = false)
-    private LocalDate dateFin;
+    @Column(nullable = false)
+    private Integer duree;
+
+    @Column(name = "unite_duree", nullable = false, length = 20)
+    private String uniteDuree;
 
     public OrdonnanceFll() {
     }
@@ -54,7 +59,6 @@ public class OrdonnanceFll {
     public Integer getOrdonnanceId() {
         return ordonnance == null ? ordonnanceId : ordonnance.getId();
     }
-    
 
     public void setOrdonnanceId(Integer ordonnanceId) {
         this.ordonnanceId = ordonnanceId;
@@ -110,11 +114,19 @@ public class OrdonnanceFll {
         this.dateDebut = dateDebut;
     }
 
-    public LocalDate getDateFin() {
-        return dateFin;
+    public Integer getDuree() {
+        return duree;
     }
 
-    public void setDateFin(LocalDate dateFin) {
-        this.dateFin = dateFin;
+    public void setDuree(Integer duree) {
+        this.duree = duree;
+    }
+
+    public String getUniteDuree() {
+        return uniteDuree;
+    }
+
+    public void setUniteDuree(String uniteDuree) {
+        this.uniteDuree = uniteDuree;
     }
 }

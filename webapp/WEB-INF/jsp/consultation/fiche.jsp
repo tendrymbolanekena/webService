@@ -83,13 +83,26 @@
                 <label for="quantite">Quantité</label><input id="quantite" name="quantite" type="number" min="1" required>
                 <label for="posologie">Posologie</label><input id="posologie" name="posologie" required>
                 <label for="dateDebut">Date de début</label><input id="dateDebut" name="dateDebut" type="date" required>
-                <label for="dateFin">Date de fin</label><input id="dateFin" name="dateFin" type="date" required>
+                <label for="duree">Durée</label><input id="duree" name="duree" type="number" min="1" required>
+                <label for="uniteDuree">Unité de durée</label>
+                <select id="uniteDuree" name="uniteDuree" required>
+                    <option value="">Sélectionner une unité</option>
+                    <option value="JOUR">Jour(s)</option>
+                    <option value="SEMAINE">Semaine(s)</option>
+                    <option value="MOIS">Mois</option>
+                    <option value="ANNEE">Année(s)</option>
+                </select>
                 <button type="submit">Ajouter à l’ordonnance</button>
             </form>
             <% if (lignesOrdonnance != null && !lignesOrdonnance.isEmpty()) { %>
-                <table><thead><tr><th>Médicament</th><th>Quantité</th><th>Posologie</th><th>Période</th></tr></thead><tbody>
+                <table><thead><tr><th>Médicament</th><th>Quantité</th><th>Posologie</th><th>Date de début</th><th>Durée</th></tr></thead><tbody>
                 <% for (OrdonnanceFll ligne : lignesOrdonnance) { %>
-                    <tr><td><% if (medicaments != null) for (Medicament medicament : medicaments) if (medicament.getId().equals(ligne.getMedicamentId())) { %><%= medicament.getLibelle() %><% } %></td><td><%= ligne.getQuantite() %></td><td><%= ligne.getPosologie() %></td><td><%= ligne.getDateDebut() %> au <%= ligne.getDateFin() %></td></tr>
+                    <% String unite = ligne.getUniteDuree();
+                       String uniteAffichee = "JOUR".equals(unite) ? "jour(s)"
+                               : "SEMAINE".equals(unite) ? "semaine(s)"
+                               : "MOIS".equals(unite) ? "mois"
+                               : "ANNEE".equals(unite) ? "année(s)" : unite; %>
+                    <tr><td><% if (medicaments != null) for (Medicament medicament : medicaments) if (medicament.getId().equals(ligne.getMedicamentId())) { %><%= medicament.getLibelle() %><% } %></td><td><%= ligne.getQuantite() %></td><td><%= ligne.getPosologie() %></td><td><%= ligne.getDateDebut() %></td><td><%= ligne.getDuree() %> <%= uniteAffichee %></td></tr>
                 <% } %>
                 </tbody></table>
             <% } else { %><p class="muted">Aucun médicament prescrit.</p><% } %>

@@ -55,7 +55,7 @@ public class ConsultationService {
         dao.insert(ligne);
     }
     public void ajouterOrdonnance(int consultationId, int medicamentId, int quantite, String posologie,
-            LocalDate debut, LocalDate fin) {
+            LocalDate debut, int duree, String uniteDuree) {
         Consultation consultation = consultation(consultationId);
         Medicament medicament = medicament(medicamentId);
         List<Ordonnance> ordonnances = dao.findAllByField(Ordonnance.class, "consultation.id", consultationId);
@@ -70,7 +70,8 @@ public class ConsultationService {
         ligne.setQuantite(quantite);
         ligne.setPosologie(posologie);
         ligne.setDateDebut(debut);
-        ligne.setDateFin(fin);
+        ligne.setDuree(duree);
+        ligne.setUniteDuree(uniteDuree);
         ligne.setOrdonnance(ordonnance);
         ligne.setMedicament(medicament);
         dao.insert(ligne);
@@ -98,7 +99,7 @@ public class ConsultationService {
                     Medicament medicamentLigne = medicament(ligne.getMedicamentId());
                     return new ConsultationDto.LigneOrdonnanceDto(ligne.getId(), ligne.getMedicamentId(),
                             medicamentLigne == null ? null : medicamentLigne.getLibelle(), ligne.getQuantite(),
-                            ligne.getPosologie(), ligne.getDateDebut(), ligne.getDateFin());
+                            ligne.getPosologie(), ligne.getDateDebut(), ligne.getDuree(), ligne.getUniteDuree());
                 }).toList();
         List<ConsultationDto.ValeurParametreDto> parametres = valeursParametres(id).stream()
                 .map(ligne -> {
@@ -113,5 +114,12 @@ public class ConsultationService {
                 etablissement == null ? null : etablissement.getNom(),
                 lignes,
                 parametres);
+    }
+
+    public List<ConsultationDto> getAllConsultationsDto(int patientId) {
+        List<Consultation> consultations = dao.findAllByField(Consultation.class, "patientId", patientId);
+        return consultations.stream()
+                .map(consultation -> getConsultationDto(consultation.getId()))
+                .toList();
     }
 }
