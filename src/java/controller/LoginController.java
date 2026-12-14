@@ -8,9 +8,15 @@ import service.AccountService;
 import service.PatientService;
 import util.Mysession;
 import view.ModelAndView;
+import service.ConsultationService;
+import dto.ConsultationDto;
+import annotation.ToJson;
+
+
 @Controller
 public class LoginController {
     private final AccountService service = new AccountService();
+    private final ConsultationService patientService = new ConsultationService();
 
     @UrlMapping(path = "/login", methode = "POST")
     public ModelAndView login(@Param("email") String email, @Param("mdp") String password, Mysession session) {
@@ -28,4 +34,11 @@ public class LoginController {
         modelAndView.setAttribute("patient", new PatientService().lister());
         return modelAndView;
     }
+
+    @UrlMapping(path = "/cpl", methode = "GET")
+    @ToJson
+    public ConsultationDto getConsultation(@Param("id") int id) {
+        return patientService.getConsultationDto(id);
+    }
+
 }

@@ -43,4 +43,6 @@ public class PatientService {
     public List<Consultation> consultations(int patientId) {
         return dao.findAllByField(Consultation.class, "patientId", patientId);
     }
+
+    
 }

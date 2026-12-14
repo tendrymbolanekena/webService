@@ -130,7 +130,8 @@ public class InsertionDao {
             }
             query.select(root).where(builder.equal(path, value));
             return manager.createQuery(query).getResultList();
-        } finally {
+        } 
+        finally {
             manager.close();
         }
     }

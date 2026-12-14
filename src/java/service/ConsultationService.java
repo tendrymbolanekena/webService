@@ -1,21 +1,22 @@
 package service;
 
 import dao.InsertionDao;
+import dto.ConsultationDto;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 import model.Consultation;
 import model.Etablissement;
-import model.Medicin;
 import model.Medicament;
+import model.Medicin;
 import model.Ordonnance;
 import model.OrdonnanceFll;
 import model.ParamConsultation;
 import model.ParamConsultationFll;
 import model.Parametre;
 import model.Patient;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
 
-/** Accès et opérations métier du dossier de consultation. */
+
 public class ConsultationService {
     private final InsertionDao dao = new InsertionDao();
     public Patient patient(int id) { return dao.findById(Patient.class, id); }
@@ -85,5 +86,32 @@ public class ConsultationService {
     public List<OrdonnanceFll> lignesOrdonnance(int consultationId) {
         Ordonnance ordonnance = ordonnance(consultationId);
         return ordonnance == null ? List.of() : dao.findAllByField(OrdonnanceFll.class, "ordonnance.id", ordonnance.getId());
+    }   
+
+    public ConsultationDto getConsultationDto(int id) {
+        Consultation consultation = consultation(id);
+        if (consultation == null) return null;
+        Medicin medecin = medecin(consultation.getMedicinId());
+        Etablissement etablissement = etablissement(consultation.getEtablissementId());
+        List<ConsultationDto.LigneOrdonnanceDto> lignes = lignesOrdonnance(id).stream()
+                .map(ligne -> {
+                    Medicament medicamentLigne = medicament(ligne.getMedicamentId());
+                    return new ConsultationDto.LigneOrdonnanceDto(ligne.getId(), ligne.getMedicamentId(),
+                            medicamentLigne == null ? null : medicamentLigne.getLibelle(), ligne.getQuantite(),
+                            ligne.getPosologie(), ligne.getDateDebut(), ligne.getDateFin());
+                }).toList();
+        List<ConsultationDto.ValeurParametreDto> parametres = valeursParametres(id).stream()
+                .map(ligne -> {
+                    Parametre parametreLigne = parametre(ligne.getParametreId());
+                    return new ConsultationDto.ValeurParametreDto(ligne.getId(), ligne.getParametreId(),
+                            parametreLigne == null ? null : parametreLigne.getLibelle(), ligne.getValeur());
+                }).toList();
+        return new ConsultationDto(
+                consultation.getId(),
+                medecin == null ? null : medecin.getNom(),
+                consultation.getPatientId(),
+                etablissement == null ? null : etablissement.getNom(),
+                lignes,
+                parametres);
     }
 }
