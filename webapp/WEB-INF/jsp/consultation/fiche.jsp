@@ -1,9 +1,11 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ page import="java.util.List, model.Consultation, model.Patient, model.Medicin, model.Etablissement, model.Parametre, model.ParamConsultationFll, model.Medicament, model.OrdonnanceFll" %>
+<%@ page import="java.util.List, model.Consultation, model.Patient, model.Medicin, model.Personne, model.Etablissement, model.Parametre, model.ParamConsultationFll, model.Medicament, model.OrdonnanceFll" %>
 <%
     Consultation consultation = (Consultation) request.getAttribute("consultation");
     Patient patient = (Patient) request.getAttribute("patient");
     Medicin medecin = (Medicin) request.getAttribute("medecin");
+    Personne patientPersonne = patient == null ? null : patient.getPersonne();
+    Personne medecinPersonne = medecin == null ? null : medecin.getPersonne();
     Etablissement etablissement = (Etablissement) request.getAttribute("etablissement");
     List<Parametre> parametres = (List<Parametre>) request.getAttribute("parametres");
     List<ParamConsultationFll> valeursParametres = (List<ParamConsultationFll>) request.getAttribute("valeursParametres");
@@ -37,10 +39,10 @@
 <body>
 <main>
     <header>
-        <a href="${pageContext.request.contextPath}/patient/fiche?id=<%= patient.getId() %>">Retour à <%= patient.getPrenom() %> <%= patient.getNom() %></a>
+        <a href="${pageContext.request.contextPath}/patient/fiche?id=<%= patient.getId() %>">Retour à <%= patientPersonne == null ? "" : patientPersonne.getPrenom() + " " + patientPersonne.getNom() %></a>
         <h1>Consultation #<%= consultation.getId() %></h1>
         <div class="summary">
-            Médecin : <strong><%= medecin.getPrenom() %> <%= medecin.getNom() %></strong><br>
+            Médecin : <strong><%= medecinPersonne == null ? "-" : medecinPersonne.getPrenom() + " " + medecinPersonne.getNom() %></strong><br>
             Établissement : <strong><%= etablissement.getNom() %></strong>
         </div>
     </header>

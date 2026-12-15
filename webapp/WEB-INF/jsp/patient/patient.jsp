@@ -143,13 +143,14 @@
 
         <tbody>
             <% if (patients != null && !patients.isEmpty()) {
-                for (Patient p : patients) { %>
+                for (Patient p : patients) {
+                    model.Personne personne = p.getPersonne(); %>
 
                 <tr>
                     <td class="id"><%= p.getId() %></td>
-                    <td><a class="patient-link" href="${pageContext.request.contextPath}/patient/fiche?id=<%= p.getId() %>"><%= p.getNom() %></a></td>
-                    <td><a class="patient-link" href="${pageContext.request.contextPath}/patient/fiche?id=<%= p.getId() %>"><%= p.getPrenom() %></a></td>
-                    <td><%= p.getDateNaissance() %></td>
+                    <td><a class="patient-link" href="${pageContext.request.contextPath}/patient/fiche?id=<%= p.getId() %>"><%= personne == null ? "-" : personne.getNom() %></a></td>
+                    <td><a class="patient-link" href="${pageContext.request.contextPath}/patient/fiche?id=<%= p.getId() %>"><%= personne == null ? "-" : personne.getPrenom() %></a></td>
+                    <td><%= personne == null ? "-" : personne.getDateNaissance() %></td>
                     <td>
                         <a href="${pageContext.request.contextPath}/patient/delete?id=<%= p.getId() %>">Supprimer</a>
                         <a href="${pageContext.request.contextPath}/patient/edit?id=<%= p.getId() %>">Modifier</a>

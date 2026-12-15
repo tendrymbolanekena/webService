@@ -1,94 +1,46 @@
 package model;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "medicins")
 public class Medicin {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+    @OneToOne(optional = false)
+    @JoinColumn(name = "idpersonne", nullable = false, unique = true)
+    private Personne personne = new Personne();
+    @Transient private Integer sexeIdInput;
+    @jakarta.persistence.Column(nullable = false) private String mdp;
 
-    @Column(nullable = false)
-    private String nom;
-
-    @Column(nullable = false)
-    private String prenom;
-
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "sexe_id", nullable = false)
-    private Sexe sexe;
-
-    @Transient
-    private Integer sexeIdInput;
-
-    @Column(name = "numero_telephone", nullable = false, length = 20)
-    private String numeroTelephone;
-
-    @Column(nullable = false)
-    private String mdp;
-
-    public Medicin() {
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public String getNom() {
-        return nom;
-    }
-
-    public void setNom(String nom) {
-        this.nom = nom;
-    }
-
-    public String getPrenom() {
-        return prenom;
-    }
-
-    public void setPrenom(String prenom) {
-        this.prenom = prenom;
-    }
-
-    public Integer getSexeId() {
-        return sexe == null ? sexeIdInput : sexe.getId();
-    }
-
-    public void setSexeId(Integer sexeId) {
-        this.sexeIdInput = sexeId;
-    }
-
-    public Sexe getSexe() {
-        return sexe;
-    }
-
-    public void setSexe(Sexe sexe) {
-        this.sexe = sexe;
-        this.sexeIdInput = sexe == null ? null : sexe.getId();
-    }
-
-    public String getNumeroTelephone() {
-        return numeroTelephone;
-    }
-
-    public void setNumeroTelephone(String numeroTelephone) {
-        this.numeroTelephone = numeroTelephone;
-    }
-
-    public String getMdp() {
-        return mdp;
-    }
-
-    public void setMdp(String mdp) {
-        this.mdp = mdp;
-    }
+    public Medicin() { this.personne = new Personne(); }
+    public Integer getId() { return id; }
+    public Personne getPersonne() { return personne; }
+    public void setPersonne(Personne personne) { this.personne = personne; }
+    public String getNom() { return personne == null ? null : personne.getNom(); }
+    public void setNom(String value) { personne.setNom(value); }
+    public String getPrenom() { return personne == null ? null : personne.getPrenom(); }
+    public void setPrenom(String value) { personne.setPrenom(value); }
+    public Integer getSexeId() { Sexe s = getSexe(); return s == null ? sexeIdInput : s.getId(); }
+    public void setSexeId(Integer id) { sexeIdInput = id; }
+    public Sexe getSexe() { return personne == null ? null : personne.getSexe(); }
+    public void setSexe(Sexe sexe) { personne.setSexe(sexe); sexeIdInput = sexe == null ? null : sexe.getId(); }
+    public String getNumeroTelephone() { return personne == null ? null : personne.getNumeroTelephone(); }
+    public void setNumeroTelephone(String value) { personne.setNumeroTelephone(value); }
+    public LocalDate getDateNaissance() { return personne == null ? null : personne.getDateNaissance(); }
+    public void setDateNaissance(LocalDate value) { personne.setDateNaissance(value); }
+    public String getAdresse() { return personne == null ? null : personne.getAdresse(); }
+    public void setAdresse(String value) { personne.setAdresse(value); }
+    public String getEmail() { return personne == null ? null : personne.getEmail(); }
+    public void setEmail(String value) { personne.setEmail(value); }
+    public String getMdp() { return mdp; }
+    public void setMdp(String mdp) { this.mdp = mdp; }
 }

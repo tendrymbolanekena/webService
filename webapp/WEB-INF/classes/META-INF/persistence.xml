@@ -9,6 +9,7 @@
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
 
         <class>model.Sexe</class>
+        <class>model.Personne</class>
         <class>model.Patient</class>
         <class>model.Medicin</class>
         <class>model.Users</class>

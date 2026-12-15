@@ -5,12 +5,13 @@
 
 <%
     Patient patient = (Patient) request.getAttribute("patient");
+    model.Personne personne = patient == null ? null : patient.getPersonne();
     List<Consultation> consultations = (List<Consultation>) request.getAttribute("consultations");
     String sexeLabel = "Non renseigné";
     if (patient != null) {
-        if (patient.getSexeId() == 1) {
+        if (personne != null && personne.getSexe() != null && personne.getSexe().getId() == 1) {
             sexeLabel = "Masculin";
-        } else if (patient.getSexeId() == 2) {
+        } else if (personne != null && personne.getSexe() != null && personne.getSexe().getId() == 2) {
             sexeLabel = "Féminin";
         }
     }
@@ -193,7 +194,7 @@
             <div class="subtitle">
                 Informations détaillées du dossier patient
             </div>
-            <img id="sary" src="http://cdn.local:8101/patient/<%= patient.getId() %>/qrcode/<%= patient.getId() %>-patient.jpg" alt="aaaaa">
+            <% if (patient != null) { %><img id="sary" src="http://cdn.local:8101/patient/<%= patient.getId() %>/qrcode/<%= patient.getId() %>-patient.jpg" alt="QR code du patient"><% } %>
         </div>
     </div>
 
@@ -212,32 +213,32 @@
 
             <div class="fiche-item">
                 <span class="fiche-label">Nom</span>
-                <span class="fiche-value"><%= patient.getNom() != null ? patient.getNom() : "-" %></span>
+                <span class="fiche-value"><%= personne != null && personne.getNom() != null ? personne.getNom() : "-" %></span>
             </div>
 
             <div class="fiche-item">
                 <span class="fiche-label">Prénom</span>
-                <span class="fiche-value"><%= patient.getPrenom() != null ? patient.getPrenom() : "-" %></span>
+                <span class="fiche-value"><%= personne != null && personne.getPrenom() != null ? personne.getPrenom() : "-" %></span>
             </div>
 
             <div class="fiche-item">
                 <span class="fiche-label">Date de naissance</span>
-                <span class="fiche-value"><%= patient.getDateNaissance() != null ? patient.getDateNaissance() : "-" %></span>
+                <span class="fiche-value"><%= personne != null && personne.getDateNaissance() != null ? personne.getDateNaissance() : "-" %></span>
             </div>
 
             <div class="fiche-item">
                 <span class="fiche-label">Numéro de téléphone</span>
-                <span class="fiche-value"><%= patient.getNumeroTelephone() != null ? patient.getNumeroTelephone() : "-" %></span>
+                <span class="fiche-value"><%= personne != null && personne.getNumeroTelephone() != null ? personne.getNumeroTelephone() : "-" %></span>
             </div>
 
             <div class="fiche-item full">
                 <span class="fiche-label">Adresse</span>
-                <span class="fiche-value"><%= patient.getAdresse() != null ? patient.getAdresse() : "-" %></span>
+                <span class="fiche-value"><%= personne != null && personne.getAdresse() != null ? personne.getAdresse() : "-" %></span>
             </div>
 
             <div class="fiche-item full">
                 <span class="fiche-label">Email</span>
-                <span class="fiche-value"><%= patient.getEmail() != null ? patient.getEmail() : "-" %></span>
+                <span class="fiche-value"><%= personne != null && personne.getEmail() != null ? personne.getEmail() : "-" %></span>
             </div>
         </div>
 

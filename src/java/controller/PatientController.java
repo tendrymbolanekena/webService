@@ -22,7 +22,7 @@ public class PatientController {
         if (p == null) {
             ModelAndView modelAndView = new ModelAndView();
             modelAndView.setViewName("inscription");
-            modelAndView.setAttribute("erreur", "Choisissez un sexe valide.");
+            modelAndView.setAttribute("erreur", "Vérifiez les informations saisies et choisissez un sexe valide.");
             return modelAndView;
         }
         ModelAndView modelAndView = new ModelAndView();
@@ -72,7 +72,7 @@ public class PatientController {
             ModelAndView modelAndView = new ModelAndView();
             modelAndView.setViewName("patient/patientEdit");
             modelAndView.setAttribute("patient", patient);
-            modelAndView.setAttribute("erreur", "Choisissez un sexe valide.");
+            modelAndView.setAttribute("erreur", "Vérifiez les informations saisies et choisissez un sexe valide.");
             return modelAndView;
         }
         ModelAndView modelAndView = new ModelAndView();

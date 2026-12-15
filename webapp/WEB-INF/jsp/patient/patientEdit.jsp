@@ -3,6 +3,8 @@
 
 <%
     Patient patient = (Patient) request.getAttribute("patient");
+    model.Personne personne = patient == null ? null : patient.getPersonne();
+    Integer sexeId = personne == null || personne.getSexe() == null ? null : personne.getSexe().getId();
 %>
 
 <!DOCTYPE html>
@@ -184,7 +186,7 @@
                 <input type="text"
                        id="nom"
                        name="nom"
-                       value="<%= patient.getNom() != null ? patient.getNom() : "" %>"
+                       value="<%= personne != null && personne.getNom() != null ? personne.getNom() : "" %>"
                        required>
             </div>
 
@@ -193,7 +195,7 @@
                 <input type="text"
                        id="prenom"
                        name="prenom"
-                       value="<%= patient.getPrenom() != null ? patient.getPrenom() : "" %>"
+                       value="<%= personne != null && personne.getPrenom() != null ? personne.getPrenom() : "" %>"
                        required>
             </div>
 
@@ -201,8 +203,8 @@
                 <label for="sexeId">Sexe</label>
                 <select id="sexeId" name="sexeId" required>
                     <option value="">Choisissez un sexe</option>
-                    <option value="1" <%= patient.getSexeId() == 1 ? "selected" : "" %>>Masculin</option>
-                    <option value="2" <%= patient.getSexeId() == 2 ? "selected" : "" %>>Féminin</option>
+                    <option value="1" <%= sexeId != null && sexeId == 1 ? "selected" : "" %>>Masculin</option>
+                    <option value="2" <%= sexeId != null && sexeId == 2 ? "selected" : "" %>>Féminin</option>
                 </select>
             </div>
 
@@ -212,7 +214,7 @@
                        id="numeroTelephone"
                        name="numeroTelephone"
                        maxlength="20"
-                       value="<%= patient.getNumeroTelephone() != null ? patient.getNumeroTelephone() : "" %>"
+                       value="<%= personne != null && personne.getNumeroTelephone() != null ? personne.getNumeroTelephone() : "" %>"
                        required>
             </div>
 
@@ -221,7 +223,7 @@
                 <input type="date"
                        id="dateNaissance"
                        name="dateNaissance"
-                       value="<%= patient.getDateNaissance() != null ? patient.getDateNaissance() : "" %>"
+                       value="<%= personne != null && personne.getDateNaissance() != null ? personne.getDateNaissance() : "" %>"
                        required>
             </div>
 
@@ -230,7 +232,7 @@
                 <input type="text"
                        id="adresse"
                        name="adresse"
-                       value="<%= patient.getAdresse() != null ? patient.getAdresse() : "" %>"
+                       value="<%= personne != null && personne.getAdresse() != null ? personne.getAdresse() : "" %>"
                        required>
             </div>
 
@@ -239,7 +241,7 @@
                 <input type="email"
                        id="email"
                        name="email"
-                       value="<%= patient.getEmail() != null ? patient.getEmail() : "" %>"
+                       value="<%= personne != null && personne.getEmail() != null ? personne.getEmail() : "" %>"
                        required>
             </div>
 

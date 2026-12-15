@@ -1,7 +1,8 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ page import="java.util.List, model.Patient, model.Medicin, model.Etablissement" %>
+<%@ page import="java.util.List, model.Patient, model.Medicin, model.Personne, model.Etablissement" %>
 <%
     Patient patient = (Patient) request.getAttribute("patient");
+    Personne patientPersonne = patient == null ? null : patient.getPersonne();
     List<Medicin> medecins = (List<Medicin>) request.getAttribute("medecins");
     List<Etablissement> etablissements = (List<Etablissement>) request.getAttribute("etablissements");
 %>
@@ -26,7 +27,7 @@
 <body>
 <main>
     <h1>Nouvelle consultation</h1>
-    <% if (patient != null) { %><p>Patient : <strong><%= patient.getPrenom() %> <%= patient.getNom() %></strong></p><% } %>
+    <% if (patient != null) { %><p>Patient : <strong><%= patientPersonne == null ? "-" : patientPersonne.getPrenom() + " " + patientPersonne.getNom() %></strong></p><% } %>
     <% if (request.getAttribute("erreur") != null) { %><p class="error">${erreur}</p><% } %>
     <form action="${pageContext.request.contextPath}/consultation/ajouter" method="post" data-object="Consultation">
         <input type="hidden" name="patientId" value="<%= patient == null ? "" : patient.getId() %>">
@@ -34,7 +35,8 @@
         <select id="medicinId" name="medicinId" required>
             <option value="">Sélectionner un médecin</option>
             <% if (medecins != null) for (Medicin medecin : medecins) { %>
-                <option value="<%= medecin.getId() %>"><%= medecin.getPrenom() %> <%= medecin.getNom() %></option>
+                <% Personne personneMedecin = medecin.getPersonne(); %>
+                <option value="<%= medecin.getId() %>"><%= personneMedecin == null ? "-" : personneMedecin.getPrenom() + " " + personneMedecin.getNom() %></option>
             <% } %>
         </select>
         <label for="etablissementId">Établissement</label>
