@@ -31,6 +31,7 @@
     <% if (request.getAttribute("erreur") != null) { %><p class="error">${erreur}</p><% } %>
     <form action="${pageContext.request.contextPath}/consultation/ajouter" method="post" data-object="Consultation">
         <input type="hidden" name="patientId" value="<%= patient == null ? "" : patient.getId() %>">
+        <input type="date" name="daty" value="<%= java.time.LocalDate.now() %>" required>
         <label for="medicinId">Médecin</label>
         <select id="medicinId" name="medicinId" required>
             <option value="">Sélectionner un médecin</option>

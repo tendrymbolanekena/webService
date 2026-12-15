@@ -113,7 +113,7 @@ public class ConsultationService {
                 consultation.getPatientId(),
                 etablissement == null ? null : etablissement.getNom(),
                 lignes,
-                parametres);
+                parametres , consultation.getDaty());
     }
 
     public List<ConsultationDto> getAllConsultationsDto(int patientId) {

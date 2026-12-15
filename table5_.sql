@@ -1,6 +1,4 @@
 
-CR
-
 
 ALTER TABLE patients
     ALTER COLUMN idpersonne TYPE INTEGER
@@ -49,6 +47,8 @@ INSERT INTO medicins (idpersonne, mdp)
 SELECT id, 'Demo123!'
 FROM nouvelle_personne
 RETURNING id, idpersonne;
+
+ALTER TABLE consultations ADD COLUMN daty DATE DEFAULT CURRENT_DATE;
 
 
 

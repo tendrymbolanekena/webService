@@ -44,6 +44,7 @@
         <div class="summary">
             Médecin : <strong><%= medecinPersonne == null ? "-" : medecinPersonne.getPrenom() + " " + medecinPersonne.getNom() %></strong><br>
             Établissement : <strong><%= etablissement.getNom() %></strong>
+            Date : <strong><%= consultation.getDaty() %></strong>
         </div>
     </header>
     <% if (request.getAttribute("erreur") != null) { %><p class="error">${erreur}</p><% } %>

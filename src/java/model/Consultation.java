@@ -23,6 +23,9 @@ public class Consultation {
     @Column(name = "etablissement_id", nullable = false)
     private Integer etablissementId;
 
+    @Column(name = "daty", nullable = false)
+    private java.time.LocalDate daty;
+
     public Consultation() {
     }
 
@@ -52,5 +55,13 @@ public class Consultation {
 
     public void setEtablissementId(Integer etablissementId) {
         this.etablissementId = etablissementId;
+    }
+
+    public java.time.LocalDate getDaty() {
+        return daty;
+    }
+
+    public void setDaty(java.time.LocalDate daty) {
+        this.daty = daty;
     }
 }

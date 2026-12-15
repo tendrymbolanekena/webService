@@ -8,17 +8,19 @@ public class ConsultationDto {
     private String medicin;
     private Integer patientId;
     private String etablissement;
+    private java.time.LocalDate daty;
     private List<LigneOrdonnanceDto> lignes = new ArrayList<>();
     private List<ValeurParametreDto> parametres = new ArrayList<>();
 
     public ConsultationDto() { }
 
     public ConsultationDto(Integer id, String medicin, Integer patientId, String etablissement,
-            List<LigneOrdonnanceDto> lignes, List<ValeurParametreDto> parametres) {
+            List<LigneOrdonnanceDto> lignes, List<ValeurParametreDto> parametres , java.time.LocalDate daty) {
         this.id = id;
         this.medicin = medicin;
         this.patientId = patientId;
         this.etablissement = etablissement;
+        this.daty = daty;
         setLignes(lignes);
         setParametres(parametres);
     }
@@ -27,6 +29,8 @@ public class ConsultationDto {
     public void setId(Integer id) { this.id = id; }
     public String getMedicin() { return medicin; }
     public void setMedicin(String medicin) { this.medicin = medicin; }
+    public java.time.LocalDate getDaty() { return daty; }
+    public void setDaty(java.time.LocalDate daty) { this.daty = daty; }
     public Integer getPatientId() { return patientId; }
     public void setPatientId(Integer patientId) { this.patientId = patientId; }
     public String getEtablissement() { return etablissement; }
